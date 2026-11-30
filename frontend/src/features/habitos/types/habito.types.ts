@@ -8,11 +8,3 @@ export interface HabitoGlobal {
 export interface CrearHabitoGlobalDto {
   nombre: string;
 }
-
-// Errores que devuelve FluentValidation desde .NET
-export interface FluentValidationError {
-  propertyName: string;
-  errorMessage: string;
-  attemptedValue?: unknown;
-  errorCode?: string;
-}

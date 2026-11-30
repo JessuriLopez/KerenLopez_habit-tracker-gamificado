@@ -1,9 +1,9 @@
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '../../../components/Button'
-import { extraerMensajeErrorBackend } from '../api/habitosApi'
+import { extraerMensajeErrorBackend } from '../../../api/erroresApi'
 import {
   crearHabitoGlobalSchema,
   type CrearHabitoGlobalSchemaType,
@@ -21,6 +21,7 @@ export function HabitoForm({
   onCancelar,
 }: HabitoFormProps) {
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
+  const idErrorNombre = useId()
 
   // Configuración de React Hook Form y Zod
   const {
@@ -70,6 +71,9 @@ export function HabitoForm({
         <div className="flex-1">
           <input
             type="text"
+            aria-label="Nombre del hábito"
+            aria-invalid={Boolean(errors.nombre)}
+            aria-describedby={errors.nombre ? idErrorNombre : undefined}
             placeholder="Ej. Diseñar diagramas Entidad-Relación en 3FN..."
             disabled={isSubmitting}
             autoFocus
@@ -111,7 +115,7 @@ export function HabitoForm({
 
       {/* Validación inmediata de Zod */}
       {errors.nombre && (
-        <p className="text-amber-400 text-xs mt-2.5 font-medium flex items-center gap-1.5">
+        <p id={idErrorNombre} className="text-amber-400 text-xs mt-2.5 font-medium flex items-center gap-1.5">
           <span>⚡</span>
           <strong>Validación en vivo:</strong>
           {errors.nombre.message}

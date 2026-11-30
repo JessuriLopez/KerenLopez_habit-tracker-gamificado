@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../../components/Button'
-import { extraerMensajeErrorBackend, obtenerHabitosGlobalesAsync } from '../../habitos/api/habitosApi'
+import { extraerMensajeErrorBackend } from '../../../api/erroresApi'
+import { obtenerHabitosGlobalesAsync } from '../../habitos/api/habitosApi'
 import type { HabitoGlobal } from '../../habitos/types/habito.types'
 import { consultarRecompensa, eliminarRecompensa, guardarRecompensa, listarRecompensas, type Recompensa } from '../api/recompensasApi'
 import { RecompensaForm } from './RecompensaForm'

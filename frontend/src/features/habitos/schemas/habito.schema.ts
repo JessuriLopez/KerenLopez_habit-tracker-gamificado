@@ -5,14 +5,9 @@ import { z } from 'zod'
 export const crearHabitoGlobalSchema = z.object({
   nombre: z
     .string()
-    .trim()
-    .min(1, 'El nombre del hábito no puede estar vacío.')
+    .refine(nombre => !/^\p{White_Space}*$/u.test(nombre), 'El nombre del hábito no puede estar vacío.')
     .min(3, 'El hábito debe tener al menos 3 caracteres.')
-    .max(100, 'El nombre no puede superar los 100 caracteres permitidos en PostgreSQL.')
-    .regex(
-      /^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s.,()-]+$/,
-      'El hábito contiene caracteres especiales no permitidos.'
-    ),
+    .max(100, 'El hábito es demasiado largo.'),
 })
 
 // Tipo TypeScript generado automáticamente desde Zod

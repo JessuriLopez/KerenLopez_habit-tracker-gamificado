@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
+import { extraerMensajeErrorBackend } from '../../../api/erroresApi'
 import type { CrearHabitoGlobalDto, HabitoGlobal } from '../types/habito.types'
 import {
   actualizarHabitoGlobalAsync,
   crearHabitoGlobalAsync,
   obtenerHabitosGlobalesAsync,
   eliminarHabitoGlobalAsync,
-  extraerMensajeErrorBackend,
 } from '../api/habitosApi'
 
 export function useCatalogoHabitos(token: string) {

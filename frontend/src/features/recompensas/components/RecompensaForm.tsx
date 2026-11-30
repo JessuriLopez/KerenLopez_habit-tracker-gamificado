@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '../../../components/Button'
-import { extraerMensajeErrorBackend } from '../../habitos/api/habitosApi'
+import { extraerMensajeErrorBackend } from '../../../api/erroresApi'
 import type { HabitoGlobal } from '../../habitos/types/habito.types'
 import { recompensaSchema, type DatosRecompensa } from '../schemas/recompensa.schema'
 
