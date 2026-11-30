@@ -1,6 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using HabitForge.Application.Interfaces;
+using HabitForge.Application.Features.Habitos;
 using HabitForge.Domain.Entities;
 using HabitForge.Application.Features.Habitos.DTOs;
 using Microsoft.AspNetCore.Authorization;
@@ -12,16 +12,16 @@ namespace HabitForge.API.Controllers;
 [Route("api/[controller]")]
 public class HabitosController : ControllerBase
 {
-    private readonly IHabitoRepository _repository;
+    private readonly GestionarHabitos _gestionar;
     private readonly IValidator<CreateHabitoRequestDto> _validator;
     private readonly IValidator<UpdateHabitoRequestDto> _updateValidator;
 
     public HabitosController(
-    IHabitoRepository repository,
+    GestionarHabitos gestionar,
     IValidator<CreateHabitoRequestDto> validator,
     IValidator<UpdateHabitoRequestDto> updateValidator)
     {
-        _repository = repository;
+        _gestionar = gestionar;
         _validator = validator;
         _updateValidator = updateValidator;
     }
@@ -29,34 +29,14 @@ public class HabitosController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetHabitos()
     {
-        var habitos = await _repository.GetAllAsync();
-
-        var response = habitos.Select(h => new HabitoResponseDto
-        {
-            Id = h.Id,
-            Nombre = h.Nombre
-        });
-
-        return Ok(response);
+        return Ok(await _gestionar.ListarAsync());
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetHabitoById(int id)
     {
-        var habito = await _repository.GetByIdAsync(id);
-
-        if (habito is null)
-        {
-            return NotFound();
-        }
-
-        var response = new HabitoResponseDto
-        {
-            Id = habito.Id,
-            Nombre = habito.Nombre
-        };
-
-        return Ok(response);
+        var response = await _gestionar.ConsultarAsync(id);
+        return response is null ? NotFound() : Ok(response);
     }
 
     [HttpPost]
@@ -71,18 +51,7 @@ public class HabitosController : ControllerBase
             return BadRequest(validationResult.Errors);
         }
 
-        var nuevoHabito = new HabitoGlobal
-        {
-            Nombre = request.Nombre
-        };
-
-        var habitoCreado = await _repository.AddAsync(nuevoHabito);
-
-        var response = new HabitoResponseDto
-        {
-            Id = habitoCreado.Id,
-            Nombre = habitoCreado.Nombre
-        };
+        var response = await _gestionar.CrearAsync(request);
 
         return CreatedAtAction(
             nameof(GetHabitoById),
@@ -103,40 +72,22 @@ public class HabitosController : ControllerBase
             return BadRequest(validationResult.Errors);
         }
 
-        var habito = await _repository.GetByIdAsync(id);
-
-        if (habito is null)
-        {
-            return NotFound();
-        }
-
-        habito.Nombre = request.Nombre;
-
-        await _repository.UpdateAsync(habito);
-
-        return NoContent();
+        return await _gestionar.ActualizarAsync(id, request) ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = nameof(RolUsuario.GameMaster))]
     public async Task<IActionResult> EliminarHabito(int id)
     {
-        var habito = await _repository.GetByIdAsync(id);
-
-        if (habito is null)
+        return await _gestionar.EliminarAsync(id) switch
         {
-            return NotFound();
-        }
-
-        if (!await _repository.IntentarEliminarAsync(habito))
-        {
-            return Conflict(new ProblemDetails
+            EstadoBorradoHabito.Eliminado => NoContent(),
+            EstadoBorradoHabito.TieneAsociaciones => Conflict(new ProblemDetails
             {
                 Status = StatusCodes.Status409Conflict,
                 Title = "El hábito tiene cumplimientos o recompensas asociados y no se puede eliminar."
-            });
-        }
-
-        return NoContent();
+            }),
+            _ => NotFound()
+        };
     }
 }

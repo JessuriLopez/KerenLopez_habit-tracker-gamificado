@@ -7,6 +7,9 @@ public sealed record ResultadoRecompensa(EstadoGuardadoRecompensa Estado, Recomp
 
 public sealed class GestionarRecompensas(IRecompensaRepository recompensas, IHabitoRepository habitos)
 {
+    public Task<EstadoBorradoRecompensa> EliminarAsync(int id, CancellationToken cancellationToken) =>
+        recompensas.EliminarAsync(id, cancellationToken);
+
     public async Task<ResultadoRecompensa> GuardarAsync(
         int? id, RecompensaRequest datos, CancellationToken cancellationToken)
     {

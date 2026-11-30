@@ -34,7 +34,7 @@ public sealed class RecompensasController(IRecompensaRepository recompensas, Ges
 
     [HttpDelete("{id:int:min(1)}")]
     public async Task<IActionResult> Eliminar(int id, CancellationToken cancellationToken) =>
-        await recompensas.EliminarAsync(id, cancellationToken) switch
+        await gestionar.EliminarAsync(id, cancellationToken) switch
         {
             EstadoBorradoRecompensa.Eliminada => NoContent(),
             EstadoBorradoRecompensa.TieneCupones => Conflict(new ProblemDetails
